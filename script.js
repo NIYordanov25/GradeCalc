@@ -145,14 +145,66 @@ function confirmAction(title,message,action,accept) {
   $("#cancel").onclick = ()=>dialog.close();
   $("#accept").onclick = ()=>{accept();dialog.close();changed();};
 }
+const subjectCatalog = [
+  "Български език и литература",
+  "Английски език",
+  "Немски език",
+  "Испански език",
+  "Френски език",
+  "Италиански език",
+  "Руски език",
+  "Математика",
+  "Родинознание",
+  "Компютърно моделиране",
+  "Човекът и обществото",
+  "Философия",
+  "Човекът и природата",
+  "Информационни технологии",
+  "Информатика",
+  "Компютърно моделиране и информационни технологии",
+  "История и цивилизации",
+  "География и икономика",
+  "Икономика",
+  "Биология и здравно образование",
+  "Физика и астрономия",
+  "Химия и опазване на околната среда",
+  "Музика",
+  "Изобразително изкуство",
+  "Технологии и предприемачество",
+  "Гражданско образование",
+  "Околен свят"
+];
+
 function subjectForm(s) {
-  show(s?"Редактиране на предмет":"Нов предмет",`<form id="subject-form"><label class="field">Име на предмета<input id="subject-name" required maxlength="100" value="${safe(s?.name||"")}"></label><div class="row">${s?'<button type="button" class="danger" id="remove">Изтрий предмета</button>':'<span></span>'}<button class="primary">Запази</button></div></form>`);
+  const picker = s ? "" : `<label class="field">Предмет
+    <select id="subject-choice" required>
+      <option value="" disabled selected>Избери предмет</option>
+      <option value="custom">Друг предмет…</option>
+      ${subjectCatalog.map(name => `<option>${safe(name)}</option>`).join("")}
+    </select></label>`;
+  show(s ? "Редактиране на предмет" : "Нов предмет", `<form id="subject-form">
+    ${picker}
+    <label class="field" id="subject-name-field" ${s ? "" : "hidden"}>Име на предмета
+      <input id="subject-name" required maxlength="100" value="${safe(s?.name || "")}" ${s ? "" : "disabled"}>
+    </label>
+    <div class="row">${s?'<button type="button" class="danger" id="remove">Изтрий предмета</button>':'<span></span>'}<button class="primary">Запази</button></div></form>`);
   const input = $("#subject-name");
-  input.focus();
+  const choice = $("#subject-choice");
+  if (choice) {
+    choice.focus();
+    choice.onchange = () => {
+      const custom = choice.value === "custom";
+      $("#subject-name-field").hidden = !custom;
+      input.disabled = !custom;
+      if (custom) input.focus();
+    };
+  } else {
+    input.focus();
+  }
   input.oninput = () => input.setCustomValidity("");
   $("#subject-form").onsubmit = e=>{
     e.preventDefault();
-    const name = input.value.trim();
+    const name = input.disabled ? choice.value : input.value.trim();
     if (!name) {input.setCustomValidity("Въведи име на предмета.");input.reportValidity();return;}
     if (s) s.name = name;
     else data.subjects.push(newSubject(name,data.subjects.length%styles.length));
