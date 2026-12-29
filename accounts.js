@@ -36,8 +36,11 @@
         .then(({createClient}) => {
           const client = createClient(endpoint, publicKey);
           // Обработваме сесията след приключване на вътрешната операция по вход.
-          client.auth.onAuthStateChange((_event, session) => {
-            setTimeout(() => switchAccount(client, session?.user), 0);
+          client.auth.onAuthStateChange((event, session) => {
+            setTimeout(() => {
+              switchAccount(client, session?.user);
+              if (event === "PASSWORD_RECOVERY" && session?.user) showNewPassword(client);
+            }, 0);
           });
           return client;
         }).catch(error => {clientPromise = null; throw error;});
@@ -144,25 +147,30 @@
     return true;
   };
 
-  function showAuth(register = false) {
-    const title = register ? "Регистрация" : "Вход";
+  function showAuth(mode = "login", initialEmail = "") {
+    const register = mode === "register";
+    const recover = mode === "recover";
+    const title = recover ? "Възстановяване на парола" : register ? "Регистрация" : "Вход";
     show(title, `<form id="auth-form" novalidate>
       <label class="field">Имейл<input name="email" type="email" autocomplete="email" required></label>
-      <label class="field">Парола<input name="password" type="password" autocomplete="${register?"new-password":"current-password"}" required></label>
+      ${recover ? '<p>Ще получиш връзка за избор на нова парола.</p>' : `<label class="field">Парола<input name="password" type="password" autocomplete="${register?"new-password":"current-password"}" required></label>`}
+      ${mode === "login" ? '<button type="button" class="textbtn" id="forgot-password">Забравена парола?</button>' : ""}
       <p role="status" id="auth-message"></p><div class="dialog-actions">
-      <button type="button" class="textbtn" id="auth-switch">${register?"Вход":"Регистрация"}</button>
-      <button class="primary" type="submit">${title}</button></div></form>`);
-    $("#auth-switch").onclick = () => showAuth(!register);
+      <button type="button" class="textbtn" id="auth-switch">${mode === "login" ? "Регистрация" : "Към входа"}</button>
+      <button class="primary" type="submit">${recover ? "Изпрати връзка" : title}</button></div></form>`);
     const form = $("#auth-form");
+    form.elements.email.value = initialEmail;
+    $("#auth-switch").onclick = () => showAuth(mode === "login" ? "register" : "login", form.elements.email.value);
+    if (mode === "login") $("#forgot-password").onclick = () => showAuth("recover", form.elements.email.value);
     const message = $("#auth-message");
     form.onsubmit = async event => {
       event.preventDefault();
       const email = form.elements.email.value.trim();
-      const password = form.elements.password.value;
+      const password = form.elements.password?.value;
       if (!email || !form.elements.email.validity.valid) {
         message.textContent = "Въведи валиден имейл адрес."; return;
       }
-      if (!password || (register && password.length < 8)) {
+      if (!recover && (!password || (register && password.length < 8))) {
         message.textContent = register ? "Избери парола с поне 8 знака." : "Въведи паролата си."; return;
       }
       const submit = form.querySelector('[type="submit"]');
@@ -170,9 +178,14 @@
       message.textContent = "Свързване…";
       try {
         const {auth} = await getClient();
-        const result = register
+        let result;
+        if (recover) {
+          result = await auth.resetPasswordForEmail(email, {redirectTo:site});
+        } else {
+          result = register
           ? await auth.signUp({email,password,options:{emailRedirectTo:site}})
           : await auth.signInWithPassword({email,password});
+        }
         if (result.error) {
           const errors = {
             invalid_credentials:"Провери имейла и паролата си.",
@@ -182,10 +195,42 @@
             over_request_rate_limit:"Твърде много опити. Опитай отново след малко."
           };
           message.textContent = errors[result.error.code] || "Заявката не успя. Провери данните си и опитай отново.";
+        } else if (recover) {
+          message.textContent = "Ако има профил с този имейл, ще получиш писмо с връзка за нова парола.";
         } else if (register && !result.data.session) {
           form.elements.password.value = "";
           message.textContent = "Провери пощата си за връзка за потвърждение. След това влез в профила си.";
         }
+      } catch {message.textContent = "Няма връзка с услугата. Опитай отново.";}
+      finally {submit.disabled = false;}
+    };
+  }
+
+  function showNewPassword(client) {
+    show("Нова парола", `<form id="new-password-form" novalidate>
+      <label class="field">Нова парола<input name="password" type="password" autocomplete="new-password" required></label>
+      <label class="field">Повтори паролата<input name="repeat" type="password" autocomplete="new-password" required></label>
+      <p role="status"></p><div class="dialog-actions"><button class="primary" type="submit">Запази паролата</button></div></form>`);
+    const form = $("#new-password-form");
+    const message = form.querySelector('[role="status"]');
+    form.elements.password.focus();
+    form.onsubmit = async event => {
+      event.preventDefault();
+      const password = form.elements.password.value;
+      if (password.length < 8) {message.textContent = "Избери парола с поне 8 знака."; return;}
+      if (password !== form.elements.repeat.value) {message.textContent = "Двете пароли не съвпадат."; return;}
+      const submit = form.querySelector('[type="submit"]');
+      submit.disabled = true;
+      message.textContent = "Записване…";
+      try {
+        const {error} = await client.auth.updateUser({password});
+        if (error) {
+          message.textContent = error.code === "same_password" ? "Избери парола, различна от досегашната." :
+            error.code === "weak_password" ? "Избери по-силна парола." : "Паролата не беше променена. Поискай нова връзка и опитай отново.";
+          return;
+        }
+        if (form.isConnected) dialog.close();
+        notify("Новата парола е запазена.");
       } catch {message.textContent = "Няма връзка с услугата. Опитай отново.";}
       finally {submit.disabled = false;}
     };
