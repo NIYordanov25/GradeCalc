@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="bg">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101115">
+  <title>Срочник — калкулатор за срочни оценки</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="script.js"></script>
+</head>
+<body>
+  <header class="topbar"><div class="topinner">
+    <a class="brand" href="#overview"><span class="brand-icon" data-icon="cap"></span>Срочник<span class="brand-dot">.</span></a>
+    <nav aria-label="Навигация"><a class="active" href="#overview"><i data-icon="grid"></i>Табло</a><a href="#subjects"><i data-icon="book"></i>Предмети</a></nav>
+    <div class="tools"><button id="theme" class="iconbtn" aria-label="Светла тема" title="Светла тема"><i data-icon="sun"></i></button><span class="divider"></span><button id="data-btn" class="data-btn" aria-expanded="false"><i data-icon="database"></i>Данни<i data-icon="down"></i></button>
+      <div id="data-menu" class="menu" hidden><button id="export">Експорт</button><button id="import">Импорт</button><button class="danger" id="clear">Изтрий всички данни</button></div>
+    </div>
+  </div></header>
+  <main id="overview">
+    <section class="intro"><div><h1>Моето табло</h1><p>Проследявай оценките си и планирай своя срочен успех.</p></div><button id="add" class="primary"><i data-icon="plus"></i>Добави предмет</button></section>
+    <section id="stats" class="stats" aria-label="Обобщение на успеха"></section>
+    <div class="workspace">
+      <section id="subjects"><div class="section-head"><h2>Моите предмети <span id="subject-count" class="count"></span></h2>
+        <div class="switch" aria-label="Оценки в общия успех"><button id="official">Само вписани</button><button id="projected">Включи невписаните</button></div>
+      </div><div id="cards" class="cards"></div></section>
+      <aside><section class="panel distribution"><div class="panel-heading"><i data-icon="chart"></i><h2>Разпределение</h2></div><p id="chart-caption"></p><div id="bars"></div></section>
+      <section class="panel simulator"><div class="sim-top"><span class="sim-icon" data-icon="calculator"></span><svg class="steps" viewBox="0 0 98 50" aria-hidden="true"><path d="M1 48h18V36h20V25h20V15h20V3h18" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></div><h2>Какво ми трябва?</h2><p>Изчисли колко петици или шестици ти трябват за желания успех.</p><button id="simulate">Отвори симулатора<i data-icon="arrow"></i></button></section></aside>
+    </div>
+    <footer><span><i data-icon="cap"></i>Срочник</span><small id="save-status"><i data-icon="check"></i>Данните се запазват автоматично</small></footer>
+  </main>
+  <dialog id="dialog"><div id="dialog-body"></div></dialog>
+  <input type="file" id="file" accept=".json,application/json" hidden>
+  <div id="notice" role="status" hidden></div>
+</body>
+</html>
