@@ -255,7 +255,7 @@ $("#clear").onclick=()=>confirmAction("Изтриване на всички да
 $("#export").onclick=()=>{
   const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:"application/json"}));
   const link=document.createElement("a");
-  link.href=url;link.download="срочник.json";link.click();
+  link.href=url;link.download="GradeCalc.json";link.click();
   setTimeout(()=>URL.revokeObjectURL(url),1000);
 };
 $("#import").onclick=()=>$("#file").click();
@@ -265,7 +265,7 @@ $("#file").onchange=async e=>{
   try {
     const imported=readData(await file.text());
     confirmAction("Импорт на архив","Текущите данни ще бъдат заменени. Предмети в архива: "+imported.subjects.length+".","Възстанови",()=>{data=imported;});
-  } catch {notify("Невалиден архив. Избери JSON файл, експортиран от Срочник.");}
+  } catch {notify("Невалиден архив. Избери JSON файл, експортиран от GradeCalc.");}
   e.target.value="";
 };
 render();
