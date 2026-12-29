@@ -1,22 +1,24 @@
 # GradeCalc
 
-Калкулатор за срочен успех по българската скала от 2 до 6. Отвори `https://gradecalc-bg.netlify.app/` в съвременен браузър. Приложението работи без инсталация и без сървър.
+[English](README.md) | [Български](README.bg.md)
 
-## Употреба
+A term-grade calculator using the Bulgarian grading scale from 2 to 6. Open [gradecalc-bg.netlify.app](https://gradecalc-bg.netlify.app/) in a modern browser. The app works without installation or a server.
 
-- При първо отваряне ще видиш четири примерни предмета. За празно табло избери **Данни → Изтрий всички данни**.
-- Избери **Добави предмет** за нов предмет или бутона с трите точки до името му за преименуване и изтриване.
-- Натисни **Отвори** и избери оценка от 2 до 6. За предстояща оценка първо отбележи **Невписана оценка**. С натискане върху статуса в списъка можеш да го промениш. Невписаните оценки имат прекъснат контур.
-- Официалният успех включва само вписаните оценки. Прогнозният включва всички. Общият успех е средното аритметично от средните оценки по предметите с поне една оценка според избрания филтър.
-- Средният успех се показва до стотни. При 2,50, 3,50, 4,50 и 5,50 срочната оценка преминава съответно на 3, 4, 5 и 6.
-- В **Какво ми трябва?** избери предмет, цел и вид бъдещи оценки. Симулаторът намира най-малкия брой последователни петици или шестици до 20 включително, с които средният успех достига целта преди закръгляне.
+## How to use
 
-## Данни и архив
+- When you first open the app, you’ll see four sample subjects. To start with an empty dashboard, choose **Data → Delete all data**.
+- Choose **Add subject** to create a subject, or use the three-dot button next to its name to rename or delete it.
+- Press **Open** and choose a grade from 2 to 6. For a future grade, first mark **Unentered grade**. You can change a grade’s status by clicking it in the list. Unentered grades have a dashed outline.
+- The official average includes only entered grades. The projected average includes all grades. The overall average is the arithmetic mean of the subject averages for subjects with at least one grade, according to the selected filter.
+- Averages are shown to two decimal places. At 2.50, 3.50, 4.50, and 5.50, the term grade rounds up to 3, 4, 5, and 6, respectively.
+- Under **What do I need?**, choose a subject, a target, and the type of future grades. The simulator finds the smallest number of consecutive grades of 5 or 6 (up to 20) needed to reach the target average before rounding.
 
-В режим за гости оценките се записват в браузъра. Използвай **Данни → Експорт** за резервно копие и **Данни → Импорт** за възстановяване. Импортът заменя текущото табло след потвърждение.
+## Data and backups
 
-## Профил и синхронизиране
+In guest mode, grades are saved in your browser. Use **Data → Export** to create a backup and **Data → Import** to restore it. Import replaces the current dashboard after confirmation.
 
-Избери **Вход → Регистрация**, потвърди имейла си и влез със същия профил на другите си устройства. Новият профил започва с празно табло. От **Профил → Прехвърли предметите от това устройство** можеш да копираш локалните предмети в празния профил.
+## Account and sync
 
-При отворено табло приложението проверява за промени през 15 секунди и при връщане към прозореца. При едновременно редактиране се зарежда записаната в облака версия. Другата версия е достъпна за изтегляне от **Профил → Чернови** на устройството, където е редактирана.
+Choose **Sign in → Sign up**, confirm your email, and sign in with the same account on your other devices. A new account starts with an empty dashboard. From **Profile → Transfer subjects from this device**, you can copy local subjects into an empty account.
+
+With the dashboard open, the app checks for changes every 15 seconds and whenever you return to the window. If edits happen at the same time, the version saved in the cloud is loaded. The other version can be downloaded from **Profile → Drafts** on the device where it was edited.
