@@ -67,6 +67,7 @@ try {
   loadError = true;
 }
 function save() {
+  if (window.saveAccountBook?.()) return;
   try {localStorage.setItem(KEY, JSON.stringify(data));}
   catch {$("#save-status").textContent = "Записът не успя. Запази архив чрез „Експорт“.";}
 }
@@ -252,12 +253,13 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape") menu(false);});
 $("#clear").onclick=()=>confirmAction("Изтриване на всички данни","Всички предмети и оценки ще бъдат изтрити. Искаш ли да продължиш?","Изтрий",()=>{
   data={version:1,subjects:[],projected:false,light:false};
 });
-$("#export").onclick=()=>{
-  const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:"application/json"}));
+function downloadBook(book) {
+  const url=URL.createObjectURL(new Blob([JSON.stringify(book,null,2)],{type:"application/json"}));
   const link=document.createElement("a");
   link.href=url;link.download="GradeCalc.json";link.click();
   setTimeout(()=>URL.revokeObjectURL(url),1000);
-};
+}
+$("#export").onclick=()=>downloadBook(data);
 $("#import").onclick=()=>$("#file").click();
 $("#file").onchange=async e=>{
   const file=e.target.files[0];

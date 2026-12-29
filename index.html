@@ -7,12 +7,14 @@
   <title>GradeCalc — калкулатор за срочни оценки</title>
   <link rel="stylesheet" href="style.css">
   <script defer src="script.js"></script>
+  <script defer src="accounts.js"></script>
 </head>
 <body>
   <header class="topbar"><div class="topinner">
     <a class="brand" href="#overview"><span class="brand-icon" data-icon="cap"></span>GradeCalc<span class="brand-dot">.</span></a>
     <nav aria-label="Навигация"><a class="active" href="#overview"><i data-icon="grid"></i>Табло</a><a href="#subjects"><i data-icon="book"></i>Предмети</a></nav>
     <div class="tools"><button id="theme" class="iconbtn" aria-label="Светла тема" title="Светла тема"><i data-icon="sun"></i></button><span class="divider"></span><button id="data-btn" class="data-btn" aria-expanded="false"><i data-icon="database"></i>Данни<i data-icon="down"></i></button>
+      <button id="account" class="primary">Вход</button>
       <div id="data-menu" class="menu" hidden><button id="export">Експорт</button><button id="import">Импорт</button><button class="danger" id="clear">Изтрий всички данни</button></div>
     </div>
   </div></header>
